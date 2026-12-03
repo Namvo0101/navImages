@@ -1,0 +1,14 @@
+{
+  "name": "nav-images",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static Google Drive image gallery, synchronized through GitHub Actions.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "sync": "node scripts/sync-images.mjs",
+    "build": "node scripts/build-site.mjs",
+    "preview": "node scripts/serve.mjs"
+  }
+}

@@ -1,1 +1,102 @@
-abc
+name: Nav Images — Sync and publish
+run-name: "Nav Images · ${{ inputs.request_id || github.run_number }}"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'styles.css'
+      - 'app.js'
+      - 'gallery-data.mjs'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/sync-images.yml'
+  workflow_dispatch:
+    inputs:
+      folder_id:
+        description: 'ID hoặc link thư mục Google Drive; để trống để dùng thư mục mặc định'
+        required: false
+        type: string
+      resource_key:
+        description: 'Resource key của thư mục (nếu link có resourcekey)'
+        required: false
+        type: string
+      request_id:
+        description: 'Mã yêu cầu từ Shortcut (tùy chọn)'
+        required: false
+        type: string
+
+# Serialize the complete sync/commit/deploy operation. Do not cancel a run in the middle of publishing.
+concurrency:
+  group: nav-images-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync-and-publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Check code and sync failure cases
+        run: |
+          node --check app.js
+          node --test
+      - name: Read images from Google Drive
+        id: sync
+        env:
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+          DRIVE_FOLDER_ID: ${{ inputs.folder_id || vars.DRIVE_FOLDER_ID || '1yKhKhIaBf7Cgg1im0_JpSJdTpbUEBmoB' }}
+          DRIVE_RESOURCE_KEY: ${{ (!inputs.folder_id && vars.DRIVE_RESOURCE_KEY) || inputs.resource_key }}
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: node scripts/sync-images.mjs
+      - name: Prepare static site
+        if: steps.sync.outputs.skipped != 'true'
+        run: node scripts/build-site.mjs
+      - name: Commit completed image list
+        if: steps.sync.outputs.skipped != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- images.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Nav Images gallery data"
+            git push origin HEAD:main
+          fi
+      - name: Configure GitHub Pages
+        if: steps.sync.outputs.skipped != 'true'
+        uses: actions/configure-pages@v5
+      - name: Upload gallery
+        if: steps.sync.outputs.skipped != 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Publish gallery
+        if: steps.sync.outputs.skipped != 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify published data
+        if: steps.sync.outputs.skipped != 'true'
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/verify-publication.mjs

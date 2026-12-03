@@ -15,82 +15,68 @@
   <a class="skip-link" href="#library">Đến thư viện ảnh</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./" aria-label="Nav Images — trang chủ">
-        <img src="./assets/favicon.svg" width="36" height="36" alt="">
-        <span>Nav <strong>Images</strong></span>
-      </a>
-      <span class="header-note">Một nơi cho những ý tưởng bằng hình ảnh.</span>
+      <h1 class="site-title">
+        <a class="brand" href="./">
+          <img src="./assets/favicon.svg" width="36" height="36" alt="">
+          <span>Nav <strong>Images</strong></span>
+        </a>
+      </h1>
       <a class="history-link" href="https://github.com/Namvo0101/navImages/actions/workflows/sync-images.yml" target="_blank" rel="noopener noreferrer">Lịch sử đồng bộ</a>
     </div>
   </header>
 
   <main class="page" id="library">
-    <section class="intro" aria-labelledby="page-title">
-      <div>
-        <p class="eyebrow">THƯ VIỆN CÁ NHÂN</p>
-        <h1 id="page-title">Những hình ảnh,<br>cho ý tưởng tiếp theo.</h1>
-        <p class="intro-copy">Xem ảnh, tìm cảm hứng và lưu tư liệu cho report của bạn.</p>
-      </div>
-      <div class="sync-panel">
-        <span class="sync-label">Lần đồng bộ gần nhất</span>
-        <strong id="sync-time">Đang kiểm tra…</strong>
-        <span id="total-count" class="total-count">— ảnh trong thư viện</span>
-        <button class="button button-secondary" id="refresh-button" type="button">Làm mới danh sách</button>
-      </div>
-    </section>
-
     <div class="toolbar">
-      <label class="search-field">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
-        <span class="sr-only">Tìm ảnh theo tên</span>
-        <input id="search-input" type="search" placeholder="Tìm ảnh theo tên…" autocomplete="off" maxlength="250">
-      </label>
-      <label class="sort-field">
-        <span>Sắp xếp</span>
-        <select id="sort-select">
-          <option value="recent">Mới cập nhật</option>
-          <option value="name">Tên A–Z</option>
-        </select>
-      </label>
-    </div>
-
-    <div class="library-heading">
-      <h2>Tất cả hình ảnh <span id="visible-count" class="count-badge">0</span></h2>
-      <p>Nhấp phải vào ảnh để lưu về máy.</p>
+      <div class="gallery-summary">
+        <strong id="total-count">Thư viện ảnh</strong>
+        <span id="sync-time">Đang kiểm tra…</span>
+      </div>
+      <div class="gallery-controls">
+        <label class="sort-field">
+          <span class="sr-only">Sắp xếp ảnh</span>
+          <select id="sort-select">
+            <option value="recent">Mới cập nhật</option>
+            <option value="name">Tên A–Z</option>
+          </select>
+        </label>
+        <button class="button" id="refresh-button" type="button">Làm mới danh sách</button>
+      </div>
     </div>
     <p id="load-error" class="error-banner" role="alert" hidden></p>
     <section id="status-panel" class="status-panel" role="status" aria-live="polite">
-      <div class="status-symbol" aria-hidden="true">N</div>
-      <h3 id="status-title">Đang tải thư viện</h3>
+      <h2 id="status-title">Đang tải thư viện</h2>
       <p id="status-description">Danh sách ảnh sẽ xuất hiện trong giây lát.</p>
     </section>
     <div id="image-grid" class="image-grid" aria-label="Danh sách ảnh" aria-busy="true"></div>
     <p id="result-announcement" class="sr-only" role="status" aria-live="polite"></p>
-    <div class="load-more-wrap"><button id="load-more" class="button button-secondary" type="button" hidden>Xem thêm ảnh</button></div>
+    <button id="load-more" class="button load-more" type="button" hidden>Xem thêm ảnh</button>
 
     <details class="save-guide">
       <summary>Cách lưu ảnh và cập nhật thư viện</summary>
-      <p>Chọn <strong>Mở ảnh</strong> để xem ảnh riêng, sau đó nhấp phải và chọn <strong>Save image as… / Lưu hình ảnh thành…</strong>. Bạn cũng có thể nhấp phải trực tiếp vào ảnh trong lưới.</p>
+      <p>Bấm vào ảnh để xem lớn. Bấm biểu tượng con mắt ở góc dưới bên phải để mở ảnh trong tab mới. Để lưu ảnh, nhấp phải vào ảnh và chọn <strong>Save image as… / Lưu hình ảnh thành…</strong>.</p>
       <p>Sau khi chạy Shortcut <strong>Nav Images</strong> và công việc đồng bộ hoàn tất, chọn <strong>Làm mới danh sách</strong> để xem các thay đổi.</p>
     </details>
     <noscript><p class="error-banner">Hãy bật JavaScript trong trình duyệt để xem danh sách ảnh.</p></noscript>
   </main>
 
-  <footer class="site-footer"><span>Nav Images</span><span>Ảnh của bạn. Sẵn sàng khi cần.</span></footer>
+  <template id="eye-icon">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="2.5"/>
+    </svg>
+  </template>
 
-  <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-name">
-    <div class="preview-toolbar">
-      <h2 id="preview-name"></h2>
-      <div class="preview-actions">
-        <a id="preview-link" class="button button-secondary" target="_blank" rel="noopener noreferrer">Mở ảnh</a>
-        <button id="close-preview" class="button button-primary" type="button" autofocus>Đóng</button>
-      </div>
+  <dialog id="preview-dialog" class="preview-dialog" aria-label="Xem ảnh phóng to">
+    <div class="preview-content">
+      <img id="preview-image" alt="" referrerpolicy="no-referrer">
+      <p id="preview-error" class="image-error" role="status" hidden>Không tải được ảnh.</p>
+      <button id="close-preview" class="image-action close-preview" type="button" aria-label="Đóng ảnh" autofocus>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </svg>
+      </button>
+      <a id="preview-open" class="image-action open-original" target="_blank" rel="noopener noreferrer" title="Mở ảnh trong tab mới"></a>
     </div>
-    <div class="preview-body">
-      <img id="preview-image" alt="">
-      <p id="preview-error" class="error-banner" role="alert" hidden>Không tải được ảnh. Hãy thử Mở ảnh hoặc kiểm tra quyền chia sẻ.</p>
-    </div>
-    <p class="preview-hint">Nhấp phải vào ảnh và chọn “Save image as…” để lưu.</p>
   </dialog>
 </body>
 </html>

@@ -2,8 +2,12 @@ import { validateGallery, selectImages } from './gallery-data.mjs';
 
 const $ = id => document.getElementById(id);
 const pageSize = 60;
+const previewDialog = $('preview-dialog');
+const previewImage = $('preview-image');
+const previewError = $('preview-error');
+const previewOpen = $('preview-open');
 let gallery = null;
-let filtered = [];
+let orderedImages = [];
 let shown = 0;
 let loading = false;
 const number = new Intl.NumberFormat('vi-VN');
@@ -14,28 +18,39 @@ function showStatus(title, description) {
   $('status-description').textContent = description;
 }
 
-function openPreview(item) {
-  $('preview-name').textContent = item.name;
-  $('preview-link').href = item.imageUrl;
-  $('preview-error').hidden = true;
-  $('preview-image').hidden = false;
-  $('preview-image').alt = item.name;
-  $('preview-image').onerror = () => {
-    $('preview-image').hidden = true;
-    $('preview-error').hidden = false;
-  };
-  $('preview-image').src = item.imageUrl;
-  $('preview-dialog').showModal();
+function setOriginalLink(link, item) {
+  link.href = item.imageUrl;
+  link.setAttribute('aria-label', `Mở ${item.name} trong tab mới`);
 }
 
-function createCard(item) {
-  const card = document.createElement('article');
-  card.className = 'image-card';
-  const preview = document.createElement('button');
-  preview.type = 'button';
-  preview.className = 'image-preview';
-  preview.setAttribute('aria-label', `Xem trước ${item.name}`);
-  preview.addEventListener('click', () => openPreview(item));
+function openPreview(item) {
+  previewError.hidden = true;
+  previewImage.hidden = false;
+  previewImage.alt = item.name;
+  previewImage.src = item.imageUrl;
+  setOriginalLink(previewOpen, item);
+  previewDialog.showModal();
+}
+
+function createImageTile(item) {
+  const tile = document.createElement('div');
+  tile.className = 'image-tile';
+
+  const previewButton = document.createElement('button');
+  previewButton.type = 'button';
+  previewButton.className = 'image-trigger';
+  previewButton.setAttribute('aria-label', `Xem lớn ${item.name}`);
+  previewButton.setAttribute('aria-haspopup', 'dialog');
+  previewButton.addEventListener('click', () => openPreview(item));
+
+  const link = document.createElement('a');
+  link.className = 'image-action open-original';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.title = 'Mở ảnh trong tab mới';
+  setOriginalLink(link, item);
+  link.append($('eye-icon').content.cloneNode(true));
+
   const img = document.createElement('img');
   img.alt = item.name;
   img.loading = 'lazy';
@@ -43,63 +58,36 @@ function createCard(item) {
   img.referrerPolicy = 'no-referrer';
   const error = document.createElement('span');
   error.className = 'image-error';
-  error.textContent = 'Không tải được ảnh. Hãy thử Mở ảnh hoặc kiểm tra quyền chia sẻ.';
+  error.textContent = 'Không tải được ảnh';
   error.hidden = true;
   img.addEventListener('error', () => { img.hidden = true; error.hidden = false; }, { once: true });
   img.src = item.imageUrl;
-  preview.append(img, error);
-
-  const info = document.createElement('div');
-  info.className = 'image-info';
-  const name = document.createElement('h3');
-  name.className = 'image-name';
-  name.textContent = item.name;
-  name.title = item.name;
-  const meta = document.createElement('p');
-  meta.className = 'image-meta';
-  const dimensions = Number.isInteger(item.width) && Number.isInteger(item.height) && item.width > 0 && item.height > 0
-    ? ` · ${item.width} × ${item.height}` : '';
-  meta.textContent = `${item.mimeType.slice(6).toUpperCase()}${dimensions}`;
-  const footer = document.createElement('div');
-  footer.className = 'card-footer';
-  const label = document.createElement('span');
-  label.className = 'preview-label';
-  label.textContent = 'Nhấn ảnh để xem lớn';
-  const link = document.createElement('a');
-  link.className = 'button button-secondary';
-  link.textContent = 'Mở ảnh';
-  link.href = item.imageUrl;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.setAttribute('aria-label', `Mở ảnh ${item.name} trong tab mới`);
-  footer.append(label, link);
-  info.append(name, meta, footer);
-  card.append(preview, info);
-  return card;
+  previewButton.append(img, error);
+  tile.append(previewButton, link);
+  return tile;
 }
 
 function appendPage() {
   const fragment = document.createDocumentFragment();
-  filtered.slice(shown, shown + pageSize).forEach(item => fragment.append(createCard(item)));
-  shown = Math.min(shown + pageSize, filtered.length);
+  for (const item of orderedImages.slice(shown, shown + pageSize)) {
+    fragment.append(createImageTile(item));
+  }
+  shown = Math.min(shown + pageSize, orderedImages.length);
   $('image-grid').append(fragment);
-  $('load-more').hidden = shown >= filtered.length;
-  $('result-announcement').textContent = `Đang hiển thị ${number.format(shown)} trên ${number.format(filtered.length)} ảnh.`;
+  $('load-more').hidden = shown >= orderedImages.length;
+  $('result-announcement').textContent = `Đang hiển thị ${number.format(shown)} trên ${number.format(orderedImages.length)} ảnh.`;
 }
 
 function render() {
   if (!gallery) return;
-  filtered = selectImages(gallery.images, $('search-input').value, $('sort-select').value);
+  orderedImages = selectImages(gallery.images, '', $('sort-select').value);
   $('image-grid').replaceChildren();
   shown = 0;
-  $('visible-count').textContent = number.format(filtered.length);
   $('status-panel').hidden = true;
   if (gallery.syncedAt === null) {
     showStatus('Thư viện đang chờ lần đồng bộ đầu tiên', 'Chạy đồng bộ Nav Images, sau đó chọn Làm mới danh sách để xem ảnh.');
   } else if (!gallery.images.length) {
     showStatus('Thư mục chưa có ảnh', 'Chưa có file ảnh trực tiếp trong thư mục đã đồng bộ. Thêm ảnh rồi chạy đồng bộ lại.');
-  } else if (!filtered.length) {
-    showStatus('Không tìm thấy ảnh phù hợp', 'Thử một tên khác hoặc xóa nội dung tìm kiếm để xem tất cả ảnh.');
   }
   appendPage();
 }
@@ -118,11 +106,11 @@ async function loadGallery() {
     if (!response.ok) throw new Error(`Không đọc được danh sách ảnh (HTTP ${response.status}).`);
     const next = validateGallery(await response.json());
     gallery = next;
-    $('sync-time').textContent = gallery.syncedAt === null ? 'Chưa đồng bộ' : new Intl.DateTimeFormat('vi-VN', {
+    $('sync-time').textContent = gallery.syncedAt === null ? 'Chưa đồng bộ' : `Đồng bộ lúc ${new Intl.DateTimeFormat('vi-VN', {
       dateStyle: 'medium', timeStyle: 'short',
-    }).format(new Date(gallery.syncedAt));
+    }).format(new Date(gallery.syncedAt))}`;
     $('sync-time').title = gallery.syncedAt === null ? '' : 'Theo múi giờ của thiết bị đang sử dụng';
-    $('total-count').textContent = `${number.format(gallery.images.length)} ảnh trong thư viện`;
+    $('total-count').textContent = `${number.format(gallery.images.length)} ảnh`;
     render();
   } catch {
     const message = window.location.protocol === 'file:'
@@ -145,19 +133,24 @@ async function loadGallery() {
 }
 
 $('refresh-button').addEventListener('click', loadGallery);
-$('search-input').addEventListener('input', render);
 $('sort-select').addEventListener('change', render);
 $('load-more').addEventListener('click', appendPage);
-$('close-preview').addEventListener('click', () => $('preview-dialog').close());
-$('preview-dialog').addEventListener('click', event => {
-  if (event.target !== $('preview-dialog')) return;
-  const rect = $('preview-dialog').getBoundingClientRect();
-  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
-    $('preview-dialog').close();
+
+previewOpen.append($('eye-icon').content.cloneNode(true));
+previewImage.addEventListener('error', () => {
+  previewImage.hidden = true;
+  previewError.hidden = false;
+});
+$('close-preview').addEventListener('click', () => previewDialog.close());
+previewDialog.addEventListener('click', event => {
+  if (event.target !== previewDialog) return;
+  const { left, top, right, bottom } = previewDialog.getBoundingClientRect();
+  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+    previewDialog.close();
   }
 });
-$('preview-dialog').addEventListener('close', () => {
-  $('preview-image').onerror = null;
-  $('preview-image').removeAttribute('src');
+previewDialog.addEventListener('close', () => {
+  if (!previewDialog.open) previewImage.removeAttribute('src');
 });
+
 loadGallery();

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "syncedAt": "2026-12-04T20:11:28.921Z",
-  "syncRunNumber": 20,
+  "syncedAt": "2026-12-04T20:14:10.003Z",
+  "syncRunNumber": 21,
   "images": [
     {
       "id": "1x8--SWsD6KDd2wjFHymU3R5CmYkWEn3o",
@@ -38,15 +38,6 @@
       "imageUrl": "https://lh3.googleusercontent.com/d/1RE_AlVuXCupmBcPiXt32Z80t7GYBXAoy",
       "width": 2000,
       "height": 1906
-    },
-    {
-      "id": "1ZyhIn-Px6VSc4TECfpNCfG3BwjUjAr-g",
-      "name": "att.7TGSjY3doFHBV7Q4Q2qkTR9jx6Zz09iA0zqWUzNpoJE.JPG",
-      "mimeType": "image/jpeg",
-      "modifiedTime": "2026-12-03T13:07:54.214Z",
-      "imageUrl": "https://lh3.googleusercontent.com/d/1ZyhIn-Px6VSc4TECfpNCfG3BwjUjAr-g",
-      "width": 2048,
-      "height": 1536
     },
     {
       "id": "1Io-NR-qZ-GYoabjxTqOrTBYjoHWyO7sz",
@@ -92,51 +83,6 @@
       "imageUrl": "https://lh3.googleusercontent.com/d/1Eyu1esCEQjoWlgZZWc1Dn3qZ7sJylj1A",
       "width": 1290,
       "height": 1197
-    },
-    {
-      "id": "1ueJDALDQNZXlQe70ZE_BBDu6tAqmWoSr",
-      "name": "IMG_6609.HEIC",
-      "mimeType": "image/heic",
-      "modifiedTime": "2026-12-03T08:22:17.532Z",
-      "imageUrl": "https://lh3.googleusercontent.com/d/1ueJDALDQNZXlQe70ZE_BBDu6tAqmWoSr",
-      "width": 4032,
-      "height": 3024
-    },
-    {
-      "id": "13nrMIkFzT0Ew-Y5N0OPxRyAA-ikMhRS4",
-      "name": "IMG_6949.heic",
-      "mimeType": "image/heic",
-      "modifiedTime": "2026-12-03T08:22:17.490Z",
-      "imageUrl": "https://lh3.googleusercontent.com/d/13nrMIkFzT0Ew-Y5N0OPxRyAA-ikMhRS4",
-      "width": 3024,
-      "height": 4032
-    },
-    {
-      "id": "14zqM0Ha9Qs0XAfk1Wzmdr51RxvDI0PZq",
-      "name": "IMG_6939.jpg",
-      "mimeType": "image/jpeg",
-      "modifiedTime": "2026-12-03T08:22:17.247Z",
-      "imageUrl": "https://lh3.googleusercontent.com/d/14zqM0Ha9Qs0XAfk1Wzmdr51RxvDI0PZq",
-      "width": 1290,
-      "height": 550
-    },
-    {
-      "id": "1205BD1D-gluD_OzVJojx1PkJ7qtb2yow",
-      "name": "IMG_6925.JPG",
-      "mimeType": "image/jpeg",
-      "modifiedTime": "2026-12-03T08:22:17.111Z",
-      "imageUrl": "https://lh3.googleusercontent.com/d/1205BD1D-gluD_OzVJojx1PkJ7qtb2yow",
-      "width": 960,
-      "height": 944
-    },
-    {
-      "id": "1ax8jFpwrTHb4gSiZwCmA-b_8AuwnYci2",
-      "name": "IMG_6935.jpg",
-      "mimeType": "image/jpeg",
-      "modifiedTime": "2026-12-03T08:22:16.986Z",
-      "imageUrl": "https://lh3.googleusercontent.com/d/1ax8jFpwrTHb4gSiZwCmA-b_8AuwnYci2",
-      "width": 1290,
-      "height": 601
     }
   ]
 }

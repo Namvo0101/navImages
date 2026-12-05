@@ -1,8 +1,17 @@
 {
   "schemaVersion": 1,
-  "syncedAt": "2026-12-05T06:43:54.203Z",
-  "syncRunNumber": 22,
+  "syncedAt": "2026-12-05T07:22:00.021Z",
+  "syncRunNumber": 23,
   "images": [
+    {
+      "id": "1wLXymj4CAixKCmVoGxjjlcOHf9RpQWtG",
+      "name": "IMG_8227.PNG",
+      "mimeType": "image/png",
+      "modifiedTime": "2026-12-05T07:14:15.280Z",
+      "imageUrl": "https://lh3.googleusercontent.com/d/1wLXymj4CAixKCmVoGxjjlcOHf9RpQWtG",
+      "width": 7680,
+      "height": 4320
+    },
     {
       "id": "1W0W_cFJks8KVql3AW4DunxtqqTSxpL8d",
       "name": "IMG_8226.jpg",
